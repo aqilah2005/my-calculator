@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Integration Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; }
+        #plot { width: 100%; max-width: 800px; height: 500px; }
+    </style>
+</head>
+<body>
+
+    <h2>Integration Calculator</h2>
+    <div class="controls">
+        <input type="text" id="expr" value="x^2" placeholder="Function f(x)">
+        <input type="number" id="lower" value="0" placeholder="Lower limit">
+        <input type="number" id="upper" value="2" placeholder="Upper limit">
+        <button onclick="calculate()">Calculate & Plot</button>
+    </div>
+    
+    <div id="result">Result: --</div>
+    <div id="plot"></div>
+
+    <script>
+        function calculate() {
+            const expr = document.getElementById('expr').value;
+            const a = parseFloat(document.getElementById('lower').value);
+            const b = parseFloat(document.getElementById('upper').value);
+
+            try {
+                // Perform numerical integration
+                const f = math.compile(expr);
+                const integral = math.integrate(expr, 'x', a, b);
+                document.getElementById('result').innerText = `Result: ${integral.toFixed(4)}`;
+
+                // Generate Data for Plotting
+                const xValues = math.range(a - 2, b + 2, 0.1).toArray();
+                const yValues = xValues.map(x => f.evaluate({x: x}));
+
+                const trace = { x: xValues, y: yValues, type: 'scatter', name: 'f(x)' };
+                const layout = { title: `Integral of ${expr} from ${a} to ${b}`, xaxis: {title: 'x'}, yaxis: {title: 'y'} };
+                
+                Plotly.newPlot('plot', [trace], layout);
+            } catch (err) {
+                alert("Invalid function. Please use valid math notation (e.g., x^2, sin(x), exp(x)).");
+            }
+        }
+        // Initial draw
+        calculate();
+    </script>
+</body>
+</html>
